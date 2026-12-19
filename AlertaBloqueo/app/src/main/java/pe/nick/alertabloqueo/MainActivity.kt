@@ -156,7 +156,7 @@ class MainActivity : Activity() {
             val uri = imagenUri
             Thread {
                 val bytes = uri?.let { Envio.prepararImagen(c, it) }
-                val res = Envio.enviar(codigo, titulo.ifBlank { "¡Atención!" }, mensaje, bytes, Config.avatar(c))
+                val res = Envio.enviar(codigo, titulo.ifBlank { "¡Atención!" }, mensaje, bytes)
                 js("enviado(" + JSONObject.quote(res) + ")")
             }.start()
         }

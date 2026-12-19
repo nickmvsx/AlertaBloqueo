@@ -119,8 +119,6 @@ class AlertActivity : Activity() {
             .put("titulo", Config.actualTitulo(this@AlertActivity))
             .put("mensaje", Config.actualMensaje(this@AlertActivity))
             .put("imagen", Config.actualImagen(this@AlertActivity))
-            .put("remitente", Config.actualRemitente(this@AlertActivity))
-            .put("yo", Config.avatar(this@AlertActivity))
             .toString()
     }
 }

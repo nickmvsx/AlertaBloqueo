@@ -35,18 +35,6 @@
     20%, 40% { transform: rotate(3deg); }
     50%      { transform: rotate(0); }
   }
-  /* Los dos avatares: quien avisa y quien recibe */
-  .pareja { display: flex; align-items: flex-end; justify-content: center; gap: 4px; width: 100%; }
-  .pareja figure { margin: 0; width: 42%; max-width: 190px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .pareja img { height: 34vh; width: auto; max-width: 100%; object-fit: contain; animation: none; }
-  .pareja #avRemitente { animation: temblor 1.45s ease-in-out infinite; }
-  .pareja #avYo { animation: salto 1s ease-in-out infinite; }
-  @keyframes salto { 50% { transform: translateY(-8px); } }
-  .pareja figcaption { font-size: 14px; font-weight: 600; color: #92613a; background: #fff; padding: 4px 12px; border-radius: 99px; }
-  .pareja .rayo { align-self: center; font-size: 34px; color: #c3824e; animation: pulso2 .8s ease-in-out infinite; }
-  @keyframes pulso2 { 50% { transform: scale(1.25); } }
-  body.con-foto .pareja img { height: 20vh; }
-  body.con-foto #imagen { max-height: 24vh; }
   h1 { font-size: 34px; font-weight: 800; line-height: 1.1; }
   p  { font-size: 19px; line-height: 1.45; color: #616161; max-width: 520px; white-space: pre-wrap; }
   button {
@@ -64,19 +52,8 @@
   </div>
 
   <div class="centro">
-    <img id="imagen" class="foto" alt="Foto de la alerta" style="display:none"
-         onerror="this.style.display='none'; document.body.classList.remove('con-foto')">
-    <div class="pareja" id="pareja">
-      <figure id="figRemitente">
-        <img id="avRemitente" alt="" onerror="this.onerror=null; this.src='campana.svg'">
-        <figcaption>Te avisa</figcaption>
-      </figure>
-      <span class="rayo" id="rayo">⚡</span>
-      <figure id="figYo">
-        <img id="avYo" alt="" onerror="this.onerror=null; this.src='campana.svg'">
-        <figcaption>Tú</figcaption>
-      </figure>
-    </div>
+    <img id="imagen" src="campana.svg" alt="Imagen de la alerta"
+         onerror="this.onerror=null; this.className=''; this.src='campana.svg'">
     <h1 id="titulo">¡Atención!</h1>
     <p id="mensaje">Este es tu mensaje de alerta.</p>
   </div>
@@ -97,30 +74,11 @@
     const d = JSON.parse(Android.datos());
     document.getElementById('titulo').textContent = d.titulo;
     document.getElementById('mensaje').textContent = d.mensaje.trim();
-    mostrar(d.remitente, d.yo, d.imagen);
-  } catch (e) {
-    // Vista previa fuera de la app: ?de=mujer&yo=hombre
-    const q = new URLSearchParams(location.search);
-    mostrar(q.get('de') ?? 'mujer', q.get('yo') ?? 'hombre', '');
-  }
-
-  function mostrar(remitente, yo, foto) {
-    const ok = a => /^[a-z0-9_]{1,20}$/.test(a || '');
-    const $ = id => document.getElementById(id);
-    // Quien avisa aparece "enviando"; tú apareces "recibiendo" la alerta
-    $('avYo').src = ok(yo) ? `avatar_${yo}_recibe.png` : 'campana.svg';
-    if (ok(remitente)) {
-      $('avRemitente').src = `avatar_${remitente}_envia.png`;
-    } else {
-      // Alerta programada en este celular (o el otro no eligió avatar): solo se ve el tuyo
-      $('figRemitente').style.display = 'none'; $('rayo').style.display = 'none';
-      $('figYo').querySelector('figcaption').style.display = 'none';
-    }
-    if (foto && !foto.startsWith('file:///android_asset/')) {
-      $('imagen').src = foto; $('imagen').style.display = 'block';
-      document.body.classList.add('con-foto');
-    }
-  }
+    const img = document.getElementById('imagen');
+    // Las fotos enviadas llevan marco; la campana va sin marco
+    if (d.imagen && !d.imagen.startsWith('file:///android_asset/')) { img.className = 'foto'; img.src = d.imagen; }
+    else img.src = 'campana.svg';
+  } catch (e) { /* vista previa fuera de la app */ }
 
   document.getElementById('apagar').addEventListener('click', () => {
     try { Android.apagar(); } catch (e) { alert('Apagado (vista previa)'); }

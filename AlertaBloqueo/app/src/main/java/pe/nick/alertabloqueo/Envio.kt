@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
-import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
@@ -33,7 +32,7 @@ object Envio {
     } catch (e: Exception) { null }
 
     /** Devuelve un texto para mostrar al usuario. */
-    fun enviar(codigoDestino: String, titulo: String, mensaje: String, imagen: ByteArray?, avatar: String = ""): String {
+    fun enviar(codigoDestino: String, titulo: String, mensaje: String, imagen: ByteArray?): String {
         val limpio = Config.normalizar(codigoDestino)
         if (limpio.length < 6) return "Escribe el código del otro celular."
         val tema = Config.tema(limpio)
@@ -46,7 +45,6 @@ object Envio {
                 con.requestMethod = "PUT"
                 con.doOutput = true
                 con.setRequestProperty("Content-Type", "image/jpeg")
-                if (avatar.isNotBlank()) con.setRequestProperty("X-Tags", "av-$avatar")
                 con.setFixedLengthStreamingMode(imagen.size)
                 con.connectTimeout = 15_000
                 con.readTimeout = 60_000
@@ -56,7 +54,6 @@ object Envio {
                     .put("topic", tema)
                     .put("title", titulo)
                     .put("message", texto)
-                    .apply { if (avatar.isNotBlank()) put("tags", JSONArray().put("av-$avatar")) }
                     .toString().toByteArray(Charsets.UTF_8)
                 con = URL("https://ntfy.sh/").openConnection() as HttpURLConnection
                 con.requestMethod = "POST"

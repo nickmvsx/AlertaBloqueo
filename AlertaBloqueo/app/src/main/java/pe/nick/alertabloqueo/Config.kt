@@ -12,7 +12,7 @@ object Config {
     /** Sin foto: la alerta muestra los avatares. */
     const val IMAGEN_DEFECTO = ""
 
-    /** Avatares disponibles (imágenes assets/avatar_<id>_saludo|envia|recibe.png). */
+    /** Avatares disponibles (imágenes assets/avatar_<id>_saludo.png). */
     val AVATARES = listOf("hombre", "mujer")
     fun avatarValido(a: String?) = if (a != null && a in AVATARES) a else ""
 
@@ -106,15 +106,12 @@ object Config {
     fun actualTitulo(c: Context) = p(c).getString("act_titulo", titulo(c))!!
     fun actualMensaje(c: Context) = p(c).getString("act_mensaje", mensaje(c))!!
     fun actualImagen(c: Context) = p(c).getString("act_imagen", IMAGEN_DEFECTO)!!
-    /** Avatar de quien envió la alerta ("" si es la alerta programada en este mismo celular). */
-    fun actualRemitente(c: Context) = avatarValido(p(c).getString("act_remitente", ""))
 
-    fun setActual(c: Context, titulo: String, mensaje: String, imagen: String, remitente: String = "") {
+    fun setActual(c: Context, titulo: String, mensaje: String, imagen: String) {
         p(c).edit()
             .putString("act_titulo", titulo)
             .putString("act_mensaje", mensaje)
             .putString("act_imagen", imagen)
-            .putString("act_remitente", avatarValido(remitente))
             .commit()
     }
 }
