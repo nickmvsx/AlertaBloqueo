@@ -52,8 +52,8 @@
   </div>
 
   <div class="centro">
-    <img id="imagen" src="muneco_sentado.png" alt="Imagen de la alerta"
-         onerror="this.onerror=null; this.className=''; this.src='muneco_sentado.png'">
+    <img id="imagen" src="campana.svg" alt="Imagen de la alerta"
+         onerror="this.onerror=null; this.className=''; this.src='campana.svg'">
     <h1 id="titulo">¡Atención!</h1>
     <p id="mensaje">Este es tu mensaje de alerta.</p>
   </div>
@@ -75,9 +75,9 @@
     document.getElementById('titulo').textContent = d.titulo;
     document.getElementById('mensaje').textContent = d.mensaje.trim();
     const img = document.getElementById('imagen');
-    // Las fotos enviadas llevan marco; los muñecos del diseño van sin marco
+    // Las fotos enviadas llevan marco; la campana va sin marco
     if (d.imagen && !d.imagen.startsWith('file:///android_asset/')) { img.className = 'foto'; img.src = d.imagen; }
-    else if (d.imagen) img.src = d.imagen;
+    else img.src = 'campana.svg';
   } catch (e) { /* vista previa fuera de la app */ }
 
   document.getElementById('apagar').addEventListener('click', () => {

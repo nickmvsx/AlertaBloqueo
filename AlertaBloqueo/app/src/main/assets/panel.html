@@ -25,7 +25,7 @@
     max-width: 55%;
   }
   header p { position: absolute; left: 24px; top: 128px; margin: 0; font-size: 15px; opacity: .6; max-width: 40%; line-height: 1.35; }
-  header img { position: absolute; right: -6px; bottom: 0; width: 220px; height: 220px; object-fit: contain; pointer-events: none; }
+  header img { position: absolute; right: 4px; bottom: 6px; width: 190px; height: 190px; object-fit: contain; pointer-events: none; }
 
   main { padding: 6px 25px 20px; max-width: 520px; margin: 0 auto; }
   .tab { display: none; }
@@ -140,7 +140,7 @@
 <header>
   <h1 id="cabTitulo">Enviar alerta</h1>
   <p id="cabTexto">Elige a quién y escribe tu mensaje</p>
-  <img src="muneco_laptop.png" alt="">
+  <img src="campana.svg" alt="">
 </header>
 
 <main>
@@ -305,7 +305,7 @@
   function pintarContactos() {
     const caja = $('listaContactos');
     if (!contactos.length) {
-      caja.innerHTML = `<div class="vacio"><img src="muneco_sentado.png" alt=""><span>
+      caja.innerHTML = `<div class="vacio"><img src="campana.svg" alt=""><span>
         <b>Aún no tienes contactos</b><small>Pide a la otra persona su código y guárdalo con su nombre.</small>
         <button class="btn" style="margin-top:10px;padding:10px;font-size:16px" onclick="abrirHoja()">+ Agregar contacto</button></span></div>`;
       $('elegido').innerHTML = '';

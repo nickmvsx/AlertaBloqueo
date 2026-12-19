@@ -9,7 +9,7 @@ import java.security.SecureRandom
 object Config {
     private fun p(c: Context) = c.getSharedPreferences("config_alerta", Context.MODE_PRIVATE)
 
-    const val IMAGEN_DEFECTO = "file:///android_asset/muneco_sentado.png"
+    const val IMAGEN_DEFECTO = "file:///android_asset/campana.svg"
 
     // --- Alerta programada (local) ---
     fun titulo(c: Context) = p(c).getString("titulo", "¡Atención!")!!
