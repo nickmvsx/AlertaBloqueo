@@ -73,6 +73,7 @@ class MainActivity : Activity() {
             .put("recibir", Config.recibir(c))
             .put("destino", Config.normalizar(Config.ultimoDestino(c)))
             .put("contactos", Config.contactos(c))
+            .put("avatar", Config.avatar(c))
             .put("avisoOculto", EscuchaService.avisoOculto(c))
             .put("permNotif", notifOk())
             .put("permPantalla", Programador.puedePantallaCompleta(c))
@@ -110,6 +111,10 @@ class MainActivity : Activity() {
                 "Compartir código"
             ))
         }
+
+        // --- Avatar ---
+        @JavascriptInterface
+        fun setAvatar(a: String) = Config.setAvatar(c, a)
 
         // --- Contactos ---
         @JavascriptInterface
@@ -151,7 +156,7 @@ class MainActivity : Activity() {
             val uri = imagenUri
             Thread {
                 val bytes = uri?.let { Envio.prepararImagen(c, it) }
-                val res = Envio.enviar(codigo, titulo.ifBlank { "¡Atención!" }, mensaje, bytes)
+                val res = Envio.enviar(codigo, titulo.ifBlank { "¡Atención!" }, mensaje, bytes, Config.avatar(c))
                 js("enviado(" + JSONObject.quote(res) + ")")
             }.start()
         }

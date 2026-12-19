@@ -95,7 +95,12 @@ object Programador {
 
     private fun cargarImagen(c: Context): Bitmap? = try {
         val img = Config.actualImagen(c)
-        if (img.startsWith("file:///android_asset/")) {
+        val remitente = Config.actualRemitente(c)
+        if (img.isBlank()) {
+            // Sin foto: en la notificación se ve el avatar de quien envió la alerta
+            if (remitente.isBlank()) null
+            else c.assets.open("avatar_${remitente}_envia.png").use { BitmapFactory.decodeStream(it) }
+        } else if (img.startsWith("file:///android_asset/")) {
             c.assets.open(img.removePrefix("file:///android_asset/")).use { BitmapFactory.decodeStream(it) }
         } else {
             BitmapFactory.decodeFile(Uri.parse(img).path)

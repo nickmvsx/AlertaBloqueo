@@ -133,6 +133,20 @@
   .hoja .asa { width: 44px; height: 5px; border-radius: 9px; background: #e7d6c8; margin: 0 auto 10px; }
   .hoja h3 { margin: 4px 0 2px; font-size: 22px; font-weight: 700; }
   .hoja p { margin: 0; font-size: 14px; color: var(--texto); line-height: 1.4; }
+
+  /* Avatares */
+  .avatares { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+  .av {
+    border: 2px solid transparent; background: var(--fondo); border-radius: 28px; padding: 10px 8px 12px; font: inherit; color: var(--cafe);
+    display: flex; flex-direction: column; align-items: center; gap: 6px; transition: .15s;
+  }
+  .av img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+  .av b { font-size: 17px; font-weight: 600; }
+  .av.on { border-color: var(--acento); background: var(--durazno); }
+  .mi-av { display: flex; align-items: center; gap: 14px; }
+  .mi-av img { width: 86px; height: 86px; object-fit: contain; border-radius: 24px; background: var(--fondo); flex: none; }
+  .mi-av b { display: block; font-size: 17px; font-weight: 600; }
+  .mi-av small { color: var(--texto); font-size: 13.5px; }
 </style>
 </head>
 <body>
@@ -140,7 +154,7 @@
 <header>
   <h1 id="cabTitulo">Enviar alerta</h1>
   <p id="cabTexto">Elige a quién y escribe tu mensaje</p>
-  <img src="campana.svg" alt="">
+  <img id="cabImg" src="campana.svg" alt="" onerror="this.onerror=null; this.src='campana.svg'">
 </header>
 
 <main>
@@ -173,6 +187,11 @@
 
   <!-- RECIBIR -->
   <div class="tab" id="tab-recibir">
+    <div class="tarjeta mi-av">
+      <img id="miAvatar" src="campana.svg" alt="" onerror="this.onerror=null; this.src='campana.svg'">
+      <span style="flex:1"><b>Tu avatar</b><small>Aparece en la alerta junto al de la otra persona</small>
+        <button class="btn" style="margin-top:8px;padding:9px;font-size:15px" onclick="abrirAvatar()">Cambiar</button></span>
+    </div>
     <div class="tarjeta">
       <h2 style="margin-top:0">Tu código</h2>
       <div class="codigo" id="miCodigo">----</div>
@@ -242,6 +261,18 @@
   <button data-tab="ajustes">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/></svg>Permisos<i class="punto" id="punto" style="display:none"></i></button>
 </nav>
+
+<!-- Hoja: elegir avatar -->
+<div class="hoja" id="hojaAvatar">
+  <div class="asa"></div>
+  <h3>Elige tu avatar</h3>
+  <p>Saldrá en la pantalla de alerta: el tuyo y el de quien te avisa.</p>
+  <div class="avatares">
+    <button class="av" data-av="hombre"><img src="avatar_hombre_saludo.png" alt="" onerror="this.onerror=null; this.src='campana.svg'"><b>Hombre</b></button>
+    <button class="av" data-av="mujer"><img src="avatar_mujer_saludo.png" alt="" onerror="this.onerror=null; this.src='campana.svg'"><b>Mujer</b></button>
+  </div>
+  <button class="btn fuerte" id="avListo">Listo</button>
+</div>
 
 <!-- Hoja: agregar / editar contacto -->
 <div class="velo" id="velo"></div>
@@ -336,7 +367,32 @@
     $('velo').classList.add('on'); $('hoja').classList.add('on');
     setTimeout(() => $(c ? 'cCodigo' : 'cNombre').focus(), 250);
   };
-  function cerrarHoja() { $('velo').classList.remove('on'); $('hoja').classList.remove('on'); document.activeElement.blur(); }
+  function cerrarHoja() {
+    $('velo').classList.remove('on'); $('hoja').classList.remove('on'); $('hojaAvatar').classList.remove('on');
+    document.activeElement.blur();
+  }
+
+  // Avatar
+  let miAvatar = '', avElegido = '';
+  const imgAvatar = (a, pose) => a ? `avatar_${a}_${pose}.png` : 'campana.svg';
+  window.abrirAvatar = () => {
+    avElegido = miAvatar || 'hombre';
+    document.querySelectorAll('.av').forEach(b => b.classList.toggle('on', b.dataset.av === avElegido));
+    $('velo').classList.add('on'); $('hojaAvatar').classList.add('on');
+  };
+  document.querySelectorAll('.av').forEach(b => b.onclick = () => {
+    avElegido = b.dataset.av;
+    document.querySelectorAll('.av').forEach(x => x.classList.toggle('on', x === b));
+  });
+  $('avListo').onclick = () => {
+    miAvatar = avElegido;
+    A && A.setAvatar(miAvatar);
+    cerrarHoja(); pintarAvatar();
+  };
+  function pintarAvatar() {
+    $('cabImg').src = imgAvatar(miAvatar, 'saludo');
+    $('miAvatar').src = imgAvatar(miAvatar, 'saludo');
+  }
   $('velo').onclick = cerrarHoja;
   $('pegar').onclick = () => { const t = A ? A.pegar() : ''; if (t) $('cCodigo').value = bonito(sacarCodigo(t)); };
   $('cCodigo').addEventListener('blur', () => { if ($('cCodigo').value) $('cCodigo').value = bonito(sacarCodigo($('cCodigo').value)); });
@@ -376,6 +432,7 @@
       codigo: 'abcd-efgh-jkmn', recibir: true, destino: destino, contactos: contactos, avisoOculto: false,
       permNotif: true, permPantalla: false, permExacta: true, permBateria: false, proxima: '' }; }
     contactos = e.contactos || [];
+    if (e.avatar !== undefined && A) miAvatar = e.avatar;
     if (!cargado) {
       $('titulo').value = e.titulo; $('mensaje').value = e.mensaje; $('hora').value = e.hora;
       $('diario').checked = e.diario; $('activo').checked = e.activo;
@@ -402,6 +459,7 @@
     $('punto').style.display = PERMISOS.some(p => !e[p[0]]) ? 'block' : 'none';
   }
   window.refrescar = refrescar;
+
 
   // Enviar
   $('elegir').onclick = () => A && A.elegirImagen();
@@ -437,6 +495,8 @@
   $('ajustes').onclick = ev => { ev.preventDefault(); A && A.abrirAjustesApp(); };
 
   refrescar();
+  pintarAvatar();
+  if (!miAvatar) setTimeout(abrirAvatar, 400);   // primera vez: elegir avatar
 </script>
 </body>
 </html>

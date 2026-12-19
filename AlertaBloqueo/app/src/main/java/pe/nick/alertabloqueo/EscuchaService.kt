@@ -155,7 +155,15 @@ class EscuchaService : Service() {
             if (!urlAdjunto.isNullOrBlank()) {
                 descargar(urlAdjunto, id)?.let { imagen = "file://" + it.absolutePath }
             }
-            Config.setActual(this, titulo, mensaje, imagen)
+            // El avatar de quien envía viaja como etiqueta "av-hombre" / "av-mujer"
+            var remitente = ""
+            o.optJSONArray("tags")?.let { t ->
+                for (i in 0 until t.length()) {
+                    val tag = t.optString(i)
+                    if (tag.startsWith("av-")) remitente = tag.removePrefix("av-")
+                }
+            }
+            Config.setActual(this, titulo, mensaje, imagen, remitente)
             Programador.mostrar(this)
         } finally {
             if (wl.isHeld) wl.release()

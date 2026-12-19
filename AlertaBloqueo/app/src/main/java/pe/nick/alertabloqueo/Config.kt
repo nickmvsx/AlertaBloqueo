@@ -9,7 +9,12 @@ import java.security.SecureRandom
 object Config {
     private fun p(c: Context) = c.getSharedPreferences("config_alerta", Context.MODE_PRIVATE)
 
-    const val IMAGEN_DEFECTO = "file:///android_asset/campana.svg"
+    /** Sin foto: la alerta muestra los avatares. */
+    const val IMAGEN_DEFECTO = ""
+
+    /** Avatares disponibles (imágenes assets/avatar_<id>_saludo|envia|recibe.png). */
+    val AVATARES = listOf("hombre", "mujer")
+    fun avatarValido(a: String?) = if (a != null && a in AVATARES) a else ""
 
     // --- Alerta programada (local) ---
     fun titulo(c: Context) = p(c).getString("titulo", "¡Atención!")!!
@@ -60,6 +65,10 @@ object Config {
     fun ultimoDestino(c: Context) = p(c).getString("ultimo_destino", "")!!
     fun setUltimoDestino(c: Context, v: String) = p(c).edit().putString("ultimo_destino", v).apply()
 
+    // --- Avatar de este teléfono ("" = aún no elegido) ---
+    fun avatar(c: Context) = avatarValido(p(c).getString("avatar", ""))
+    fun setAvatar(c: Context, a: String) = p(c).edit().putString("avatar", avatarValido(a)).apply()
+
     // --- Contactos: códigos guardados con un nombre o apodo ---
     /** Lista JSON: [{"nombre":"Mamá","codigo":"abcdefghjkmn"}, ...] */
     fun contactos(c: Context): JSONArray = try {
@@ -97,12 +106,15 @@ object Config {
     fun actualTitulo(c: Context) = p(c).getString("act_titulo", titulo(c))!!
     fun actualMensaje(c: Context) = p(c).getString("act_mensaje", mensaje(c))!!
     fun actualImagen(c: Context) = p(c).getString("act_imagen", IMAGEN_DEFECTO)!!
+    /** Avatar de quien envió la alerta ("" si es la alerta programada en este mismo celular). */
+    fun actualRemitente(c: Context) = avatarValido(p(c).getString("act_remitente", ""))
 
-    fun setActual(c: Context, titulo: String, mensaje: String, imagen: String) {
+    fun setActual(c: Context, titulo: String, mensaje: String, imagen: String, remitente: String = "") {
         p(c).edit()
             .putString("act_titulo", titulo)
             .putString("act_mensaje", mensaje)
             .putString("act_imagen", imagen)
+            .putString("act_remitente", avatarValido(remitente))
             .commit()
     }
 }
