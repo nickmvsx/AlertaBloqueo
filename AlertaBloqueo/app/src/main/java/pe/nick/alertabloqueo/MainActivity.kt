@@ -3,6 +3,7 @@ package pe.nick.alertabloqueo
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -28,6 +29,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Programador.crearCanal(this)
+        EscuchaService.crearCanalEscucha(this)
         web = WebView(this)
         web.settings.javaScriptEnabled = true
         web.settings.allowFileAccess = true
@@ -69,7 +71,9 @@ class MainActivity : Activity() {
             .put("activo", Config.activo(c))
             .put("codigo", Config.codigoBonito(c))
             .put("recibir", Config.recibir(c))
-            .put("destino", Config.ultimoDestino(c))
+            .put("destino", Config.normalizar(Config.ultimoDestino(c)))
+            .put("contactos", Config.contactos(c))
+            .put("avisoOculto", EscuchaService.avisoOculto(c))
             .put("permNotif", notifOk())
             .put("permPantalla", Programador.puedePantallaCompleta(c))
             .put("permExacta", Programador.puedeAlarmaExacta(c))
@@ -105,6 +109,27 @@ class MainActivity : Activity() {
                 Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, texto),
                 "Compartir código"
             ))
+        }
+
+        // --- Contactos ---
+        @JavascriptInterface
+        fun guardarContacto(nombre: String, codigo: String): String = Config.guardarContacto(c, nombre, codigo) ?: ""
+
+        @JavascriptInterface
+        fun borrarContacto(codigo: String) = Config.borrarContacto(c, codigo)
+
+        /** Texto del portapapeles (para pegar el código que te compartieron). */
+        @JavascriptInterface
+        fun pegar(): String {
+            val cm = c.getSystemService(ClipboardManager::class.java)
+            return cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(c)?.toString() ?: ""
+        }
+
+        // --- Aviso permanente del servicio ---
+        @JavascriptInterface
+        fun ocultarAviso() = runOnUiThread {
+            try { startActivity(EscuchaService.ajustesAviso(c)) }
+            catch (e: Exception) { abrirAjustesApp() }
         }
 
         // --- Enviar ---

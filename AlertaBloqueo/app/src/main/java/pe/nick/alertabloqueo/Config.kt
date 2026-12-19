@@ -1,13 +1,15 @@
 package pe.nick.alertabloqueo
 
 import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
 import java.security.SecureRandom
 
 /** Configuración guardada en el teléfono. */
 object Config {
     private fun p(c: Context) = c.getSharedPreferences("config_alerta", Context.MODE_PRIVATE)
 
-    const val IMAGEN_DEFECTO = "file:///android_asset/imagen.png"
+    const val IMAGEN_DEFECTO = "file:///android_asset/muneco_sentado.png"
 
     // --- Alerta programada (local) ---
     fun titulo(c: Context) = p(c).getString("titulo", "¡Atención!")!!
@@ -57,6 +59,39 @@ object Config {
 
     fun ultimoDestino(c: Context) = p(c).getString("ultimo_destino", "")!!
     fun setUltimoDestino(c: Context, v: String) = p(c).edit().putString("ultimo_destino", v).apply()
+
+    // --- Contactos: códigos guardados con un nombre o apodo ---
+    /** Lista JSON: [{"nombre":"Mamá","codigo":"abcdefghjkmn"}, ...] */
+    fun contactos(c: Context): JSONArray = try {
+        JSONArray(p(c).getString("contactos", "[]"))
+    } catch (e: Exception) { JSONArray() }
+
+    /** Guarda o actualiza (si el código ya existe, le cambia el nombre). Devuelve un error o null. */
+    fun guardarContacto(c: Context, nombre: String, codigo: String): String? {
+        val limpio = normalizar(codigo)
+        if (nombre.isBlank()) return "Escribe un nombre o apodo."
+        if (limpio.length < 6) return "El código está incompleto."
+        val lista = contactos(c)
+        val nueva = JSONArray()
+        for (i in 0 until lista.length()) {
+            val o = lista.getJSONObject(i)
+            if (o.optString("codigo") != limpio) nueva.put(o)
+        }
+        nueva.put(JSONObject().put("nombre", nombre.trim()).put("codigo", limpio))
+        p(c).edit().putString("contactos", nueva.toString()).apply()
+        return null
+    }
+
+    fun borrarContacto(c: Context, codigo: String) {
+        val limpio = normalizar(codigo)
+        val lista = contactos(c)
+        val nueva = JSONArray()
+        for (i in 0 until lista.length()) {
+            val o = lista.getJSONObject(i)
+            if (o.optString("codigo") != limpio) nueva.put(o)
+        }
+        p(c).edit().putString("contactos", nueva.toString()).apply()
+    }
 
     // --- Lo que muestra la alerta en este momento ---
     fun actualTitulo(c: Context) = p(c).getString("act_titulo", titulo(c))!!

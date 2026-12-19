@@ -5,35 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alerta</title>
 <style>
+  @font-face { font-family: Rubik; src: url(Rubik.ttf); font-weight: 300 900; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
-    font-family: system-ui, Roboto, sans-serif;
-    background: radial-gradient(circle at 50% 20%, #1F4E79 0%, #0b1a2b 70%);
-    color: #fff;
+    font-family: Rubik, system-ui, sans-serif; letter-spacing: .2px;
+    background: #fef6ef; color: #553922; overflow: hidden;
     display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    padding: 48px 24px 40px; text-align: center;
+    padding: 40px 25px 36px; text-align: center; position: relative;
   }
-  .hora { font-size: 64px; font-weight: 300; letter-spacing: 2px; }
-  .fecha { font-size: 16px; opacity: .75; margin-top: 4px; text-transform: capitalize; }
-  .centro { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  /* Arco durazno del diseño */
+  body::before {
+    content: ""; position: absolute; left: -8%; right: -8%; top: 0; height: 46vh;
+    background: #fce2ce; border-radius: 0 0 220px 220px; z-index: -1;
+    animation: pulso 1.6s ease-in-out infinite;
+  }
+  @keyframes pulso { 50% { background: #f9cfae; } }
+  .hora { font-size: 60px; font-weight: 300; letter-spacing: 1px; color: #553922; }
+  .fecha { font-size: 16px; opacity: .6; margin-top: 2px; text-transform: capitalize; }
+  .centro { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
   img {
-    width: min(78vw, 320px); max-height: 42vh; object-fit: contain;
-    border-radius: 20px; box-shadow: 0 12px 40px rgba(0,0,0,.45);
+    width: min(74vw, 300px); max-height: 36vh; object-fit: contain;
     animation: temblor 1.45s ease-in-out infinite;
   }
+  img.foto { border-radius: 28px; box-shadow: 0 12px 34px rgba(85,57,34,.28); background: #fff; }
   @keyframes temblor {
     0%, 100% { transform: rotate(0); }
     10%, 30% { transform: rotate(-3deg); }
     20%, 40% { transform: rotate(3deg); }
     50%      { transform: rotate(0); }
   }
-  h1 { font-size: 30px; font-weight: 700; }
-  p  { font-size: 19px; line-height: 1.45; opacity: .92; max-width: 520px; white-space: pre-wrap; }
+  h1 { font-size: 34px; font-weight: 800; line-height: 1.1; }
+  p  { font-size: 19px; line-height: 1.45; color: #616161; max-width: 520px; white-space: pre-wrap; }
   button {
-    width: 100%; max-width: 420px; padding: 20px; border: 0; border-radius: 999px;
-    background: #C00000; color: #fff; font-size: 22px; font-weight: 700;
-    box-shadow: 0 8px 24px rgba(192,0,0,.4);
+    width: 100%; max-width: 420px; padding: 18px; border: 0; border-radius: 128px;
+    background: #c3824e; color: #fff; font-family: inherit; font-size: 22px; font-weight: 600;
+    box-shadow: 0 10px 26px rgba(195,130,78,.4);
   }
   button:active { transform: scale(.98); }
 </style>
@@ -45,8 +52,8 @@
   </div>
 
   <div class="centro">
-    <img id="imagen" src="imagen.png" alt="Imagen de la alerta"
-         onerror="this.onerror=null; this.src='imagen.png'">
+    <img id="imagen" src="muneco_sentado.png" alt="Imagen de la alerta"
+         onerror="this.onerror=null; this.className=''; this.src='muneco_sentado.png'">
     <h1 id="titulo">¡Atención!</h1>
     <p id="mensaje">Este es tu mensaje de alerta.</p>
   </div>
@@ -67,7 +74,10 @@
     const d = JSON.parse(Android.datos());
     document.getElementById('titulo').textContent = d.titulo;
     document.getElementById('mensaje').textContent = d.mensaje.trim();
-    if (d.imagen) document.getElementById('imagen').src = d.imagen;
+    const img = document.getElementById('imagen');
+    // Las fotos enviadas llevan marco; los muñecos del diseño van sin marco
+    if (d.imagen && !d.imagen.startsWith('file:///android_asset/')) { img.className = 'foto'; img.src = d.imagen; }
+    else if (d.imagen) img.src = d.imagen;
   } catch (e) { /* vista previa fuera de la app */ }
 
   document.getElementById('apagar').addEventListener('click', () => {

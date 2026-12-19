@@ -2,181 +2,404 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alerta Bloqueo</title>
 <style>
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, Roboto, sans-serif; background: #f3f5f8; color: #1d2633; }
-  header { background: #1F4E79; color: #fff; padding: 20px 16px 0; }
-  header h1 { margin: 0 0 14px; font-size: 22px; }
-  nav { display: flex; }
-  nav button {
-    flex: 1; background: none; border: 0; color: rgba(255,255,255,.7); font-size: 15px; font-weight: 600;
-    padding: 12px 4px; border-bottom: 3px solid transparent; margin: 0; border-radius: 0; width: auto;
+  @font-face { font-family: Rubik; src: url(Rubik.ttf); font-weight: 300 900; }
+  :root {
+    --fondo: #fef6ef; --durazno: #fce2ce; --cafe: #553922; --cafe2: #92613a; --acento: #c3824e;
+    --borde: #757575; --texto: #616161; --gris: #9e9e9e; --linea: #ead7c7;
   }
-  nav button.on { color: #fff; border-bottom-color: #fff; }
-  main { padding: 16px; max-width: 560px; margin: 0 auto; }
-  .tab { display: none; gap: 14px; }
-  .tab.on { display: grid; }
-  .card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  .card h2 { margin: 0 0 12px; font-size: 16px; color: #1F4E79; }
-  label.t { display: block; font-size: 13px; color: #5a6676; margin: 10px 0 4px; }
-  input[type=text], input[type=time], textarea {
-    width: 100%; padding: 12px; font-size: 16px; border: 1px solid #d5dbe3; border-radius: 10px; font-family: inherit;
-    background: #fff;
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--fondo); color: var(--cafe); font-family: Rubik, system-ui, sans-serif; letter-spacing: .2px; }
+  body { padding-bottom: 92px; }
+
+  /* Cabecera con arco y muñeco */
+  header { position: relative; height: 236px; overflow: hidden; }
+  header::before {
+    content: ""; position: absolute; left: -6%; right: -6%; top: 0; height: 200px;
+    background: var(--durazno); border-radius: 0 0 200px 200px;
   }
-  textarea { min-height: 80px; resize: vertical; }
-  .fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #eef1f5; }
-  .fila:first-of-type { border-top: 0; }
-  .sw { position: relative; width: 50px; height: 28px; flex: none; }
+  header h1 {
+    position: absolute; left: 24px; top: 34px; margin: 0; font-size: 40px; line-height: 1.05; font-weight: 800;
+    max-width: 55%;
+  }
+  header p { position: absolute; left: 24px; top: 128px; margin: 0; font-size: 15px; opacity: .6; max-width: 40%; line-height: 1.35; }
+  header img { position: absolute; right: -6px; bottom: 0; width: 220px; height: 220px; object-fit: contain; pointer-events: none; }
+
+  main { padding: 6px 25px 20px; max-width: 520px; margin: 0 auto; }
+  .tab { display: none; }
+  .tab.on { display: block; animation: entra .25s ease-out; }
+  @keyframes entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  h2 { font-size: 18px; font-weight: 600; margin: 18px 0 12px; }
+
+  /* Contactos */
+  .contactos { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 10px; }
+  .contacto {
+    border: 1.5px solid transparent; background: #fff; border-radius: 24px; padding: 12px 6px 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px; font: inherit; color: var(--cafe);
+    box-shadow: 0 2px 10px rgba(85,57,34,.07); transition: .15s;
+  }
+  .contacto.on { border-color: var(--acento); background: var(--durazno); }
+  .contacto:active { transform: scale(.96); }
+  .avatar {
+    width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 22px; font-weight: 700; color: #fff;
+  }
+  .contacto span { font-size: 14px; font-weight: 500; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 4px; }
+  .contacto.nuevo .avatar { background: var(--fondo); color: var(--acento); border: 1.5px dashed var(--acento); font-weight: 400; font-size: 28px; }
+  .elegido { font-size: 14px; color: var(--texto); margin: 12px 4px 0; min-height: 20px; }
+  .elegido a { color: var(--acento); font-weight: 600; text-decoration: none; margin-left: 6px; }
+  .vacio { display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 28px; padding: 14px 18px; box-shadow: 0 2px 10px rgba(85,57,34,.07); }
+  .vacio img { width: 84px; height: 84px; object-fit: contain; flex: none; }
+  .vacio b { display: block; font-weight: 600; margin-bottom: 4px; }
+  .vacio small { color: var(--texto); font-size: 13.5px; line-height: 1.4; }
+
+  /* Campos con etiqueta sobre el borde (estilo del diseño) */
+  .campo { position: relative; border: 1px solid var(--borde); border-radius: 63px; padding: 15px 22px 15px 24px; margin-top: 22px; display: flex; align-items: center; gap: 10px; }
+  .campo.alto { border-radius: 28px; align-items: flex-start; }
+  .campo > label { position: absolute; left: 30px; top: -12px; background: var(--fondo); padding: 0 12px; font-size: 16px; font-weight: 500; color: var(--borde); line-height: 1.4; }
+  .hoja .campo > label { background: #fff; }
+  .campo img.ic { width: 20px; height: 20px; flex: none; }
+  .campo.alto img.ic { margin-top: 1px; }
+  .campo input, .campo textarea {
+    flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: var(--texto); padding: 0; line-height: 1.4;
+  }
+  .campo textarea { min-height: 66px; resize: none; }
+  .campo input::placeholder, .campo textarea::placeholder { color: var(--gris); }
+  .campo:focus-within { border-color: var(--acento); }
+  .campo:focus-within > label { color: var(--acento); }
+  .campo .mini { flex: none; width: auto; margin: 0; padding: 6px 14px; font-size: 14px; }
+
+  .chips { display: flex; gap: 8px; overflow-x: auto; margin: 14px -25px 0; padding: 0 25px 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; border: 1px solid var(--linea); background: #fff; color: var(--cafe2); border-radius: 99px; padding: 8px 14px; font: inherit; font-size: 14px; }
+  .chip:active { background: var(--durazno); }
+
+  /* Botones */
+  button { font-family: inherit; }
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 0; border-radius: 128px;
+    padding: 14px 10px; margin-top: 16px; font-size: 18px; font-weight: 600; background: var(--durazno); color: var(--cafe2);
+  }
+  .btn:active { transform: scale(.98); }
+  .btn.fuerte { background: var(--acento); color: #fff; box-shadow: 0 8px 22px rgba(195,130,78,.35); }
+  .btn.borde { background: transparent; border: 1px solid var(--borde); color: var(--texto); font-size: 16px; font-weight: 500; }
+  .btn.rojo { background: transparent; color: #b5452f; font-size: 15px; font-weight: 500; }
+  .btn:disabled { opacity: .5; }
+  .fila-img { display: flex; gap: 10px; }
+  .fila-img .btn { margin-top: 18px; }
+  .fila-img .x { flex: none; width: 54px; }
+  .aviso { text-align: center; font-size: 15px; margin: 12px 0 0; min-height: 21px; color: var(--cafe2); font-weight: 500; }
+  .nota { text-align: center; font-size: 13.5px; color: var(--cafe); opacity: .5; line-height: 1.45; margin: 14px 8px 0; }
+
+  /* Tarjetas */
+  .tarjeta { background: #fff; border-radius: 28px; padding: 18px 20px; margin-top: 14px; box-shadow: 0 2px 10px rgba(85,57,34,.07); }
+  .codigo { font-size: 28px; font-weight: 700; letter-spacing: 3px; text-align: center; padding: 18px 8px; border: 1.5px dashed var(--acento); border-radius: 63px; color: var(--cafe); user-select: all; }
+  .fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
+  .fila + .fila { border-top: 1px solid #f3e6da; }
+  .fila b { font-weight: 500; font-size: 16px; }
+  .fila small { display: block; color: var(--texto); font-size: 13px; margin-top: 2px; line-height: 1.35; }
+  .ok { color: #5f8f4e; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .fila button.mini { flex: none; border: 0; border-radius: 99px; padding: 8px 16px; font-size: 14px; font-weight: 600; background: var(--acento); color: #fff; }
+
+  .sw { position: relative; width: 52px; height: 30px; flex: none; }
   .sw input { opacity: 0; width: 0; height: 0; }
-  .sw span { position: absolute; inset: 0; background: #c9d1db; border-radius: 99px; transition: .2s; }
-  .sw span::before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
-  .sw input:checked + span { background: #1F4E79; }
+  .sw span { position: absolute; inset: 0; background: #e3d3c5; border-radius: 99px; transition: .2s; }
+  .sw span::before { content: ""; position: absolute; width: 24px; height: 24px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  .sw input:checked + span { background: var(--acento); }
   .sw input:checked + span::before { transform: translateX(22px); }
-  button { width: 100%; padding: 14px; font-size: 16px; font-weight: 600; border-radius: 10px; border: 0; margin-top: 10px; font-family: inherit; }
-  .prim { background: #1F4E79; color: #fff; }
-  .rojo { background: #C00000; color: #fff; }
-  .sec  { background: #e7edf4; color: #1F4E79; }
-  button:disabled { opacity: .55; }
-  .codigo {
-    font-size: 30px; font-weight: 700; letter-spacing: 2px; text-align: center; color: #1F4E79;
-    background: #eef3f9; border-radius: 12px; padding: 16px 8px; font-family: ui-monospace, monospace;
-    user-select: all;
+
+  /* Barra inferior */
+  nav {
+    position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: #fff; padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
+    border-radius: 28px 28px 0 0; box-shadow: 0 -4px 20px rgba(85,57,34,.08); z-index: 5;
   }
-  .imgsel { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-  .imgsel button { margin: 0; flex: 1; }
-  .imgsel .x { flex: none; width: 48px; }
-  .perm { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid #eef1f5; }
-  .perm:first-child { border-top: 0; }
-  .perm b { font-weight: 500; font-size: 14px; }
-  .perm small { display: block; color: #5a6676; font-size: 12px; margin-top: 2px; }
-  .ok { color: #1b7a3d; font-size: 13px; font-weight: 600; white-space: nowrap; }
-  .perm button { width: auto; padding: 8px 14px; margin: 0; font-size: 13px; background: #C00000; color: #fff; flex: none; }
-  .aviso { font-size: 14px; color: #1F4E79; min-height: 18px; margin: 10px 0 0; }
-  .nota { font-size: 12.5px; color: #5a6676; line-height: 1.45; margin: 10px 0 0; }
-  a { color: #1F4E79; }
+  nav button { flex: 1; border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; color: var(--gris); font-size: 12.5px; font-weight: 500; position: relative; }
+  nav button svg { width: 24px; height: 24px; padding: 4px 16px; box-sizing: content-box; border-radius: 99px; transition: .2s; }
+  nav button.on { color: var(--cafe); }
+  nav button.on svg { background: var(--durazno); color: var(--cafe2); }
+  nav .punto { position: absolute; top: 4px; right: calc(50% - 22px); width: 9px; height: 9px; border-radius: 50%; background: #d9534f; border: 2px solid #fff; }
+
+  /* Hoja para agregar contacto */
+  .velo { position: fixed; inset: 0; background: rgba(85,57,34,.35); display: none; z-index: 10; }
+  .velo.on { display: block; }
+  .hoja {
+    position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 32px 32px 0 0; padding: 12px 25px calc(22px + env(safe-area-inset-bottom));
+    transform: translateY(105%); transition: transform .28s ease; z-index: 11; max-width: 560px; margin: 0 auto;
+  }
+  .hoja.on { transform: none; }
+  .hoja .asa { width: 44px; height: 5px; border-radius: 9px; background: #e7d6c8; margin: 0 auto 10px; }
+  .hoja h3 { margin: 4px 0 2px; font-size: 22px; font-weight: 700; }
+  .hoja p { margin: 0; font-size: 14px; color: var(--texto); line-height: 1.4; }
 </style>
 </head>
 <body>
+
 <header>
-  <h1>Alerta Bloqueo</h1>
-  <nav>
-    <button data-tab="enviar" class="on">Enviar</button>
-    <button data-tab="recibir">Recibir</button>
-    <button data-tab="programar">Programar</button>
-    <button data-tab="permisos">Permisos</button>
-  </nav>
+  <h1 id="cabTitulo">Enviar alerta</h1>
+  <p id="cabTexto">Elige a quién y escribe tu mensaje</p>
+  <img src="muneco_laptop.png" alt="">
 </header>
 
 <main>
   <!-- ENVIAR -->
   <div class="tab on" id="tab-enviar">
-    <section class="card">
-      <h2>Enviar alerta a otro celular</h2>
-      <label class="t" for="destino">Código del otro celular</label>
-      <input id="destino" type="text" placeholder="abcd-efgh-jkmn" autocapitalize="none" autocomplete="off">
-      <label class="t" for="eTitulo">Título</label>
+    <h2>¿A quién le envías?</h2>
+    <div id="listaContactos"></div>
+    <p class="elegido" id="elegido"></p>
+
+    <div class="chips" id="chips"></div>
+
+    <div class="campo">
+      <label for="eTitulo">Título</label>
+      <img class="ic" src="ic_phone.svg" alt="">
       <input id="eTitulo" type="text" maxlength="60" value="¡Atención!">
-      <label class="t" for="eMensaje">Mensaje</label>
-      <textarea id="eMensaje" maxlength="300" placeholder="Escribe el mensaje…"></textarea>
-      <div class="imgsel">
-        <button class="sec" id="elegir">📷 Elegir imagen</button>
-        <button class="sec x" id="quitar" style="display:none">✕</button>
-      </div>
-      <button class="rojo" id="enviar">Enviar alerta</button>
-      <p class="aviso" id="avisoEnviar"></p>
-      <p class="nota">El otro celular vibrará y mostrará la alerta aunque esté bloqueado.
-        Para probar con un solo celular, escribe tu propio código.</p>
-    </section>
+    </div>
+    <div class="campo alto">
+      <label for="eMensaje">Mensaje</label>
+      <img class="ic" src="ic_mail.svg" alt="">
+      <textarea id="eMensaje" maxlength="300" placeholder="Escribe tu mensaje…"></textarea>
+    </div>
+    <div class="fila-img">
+      <button class="btn borde" id="elegir">📷 Agregar imagen</button>
+      <button class="btn borde x" id="quitar" style="display:none" aria-label="Quitar imagen">✕</button>
+    </div>
+    <button class="btn fuerte" id="enviar">Enviar alerta</button>
+    <p class="aviso" id="avisoEnviar"></p>
+    <p class="nota">El otro celular vibrará y mostrará tu alerta aunque esté bloqueado.</p>
   </div>
 
   <!-- RECIBIR -->
   <div class="tab" id="tab-recibir">
-    <section class="card">
-      <h2>Tu código</h2>
+    <div class="tarjeta">
+      <h2 style="margin-top:0">Tu código</h2>
       <div class="codigo" id="miCodigo">----</div>
-      <button class="prim" id="compartir">Compartir mi código</button>
-      <div class="fila" style="margin-top:10px">
-        <span><b>Recibir alertas</b><br><small style="color:#5a6676">Apágalo para no recibir nada</small></span>
+      <button class="btn" id="compartir">Compartir mi código</button>
+      <p class="nota" style="margin-top:12px">Mándaselo por WhatsApp a quien quieras. Esa persona lo guarda con tu nombre y ya no tendrá que recordarlo.</p>
+    </div>
+    <div class="tarjeta">
+      <div class="fila">
+        <span><b>Recibir alertas</b><small>Apágalo si no quieres recibir nada</small></span>
         <label class="sw"><input id="recibir" type="checkbox"><span></span></label>
       </div>
-      <p class="nota">Quien tenga tu código puede enviarte alertas. Compártelo solo con personas de confianza.</p>
-    </section>
+      <div class="fila">
+        <span><b>Aviso en la barra</b><small id="avisoTxt"></small></span>
+        <span id="avisoBtn"></span>
+      </div>
+    </div>
+    <p class="nota">Quien tenga tu código puede enviarte alertas. Compártelo solo con personas de confianza.</p>
   </div>
 
   <!-- PROGRAMAR -->
   <div class="tab" id="tab-programar">
-    <section class="card">
-      <h2>Alerta programada en este celular</h2>
-      <label class="t" for="titulo">Título</label>
+    <div class="campo">
+      <label for="titulo">Título</label>
+      <img class="ic" src="ic_phone.svg" alt="">
       <input id="titulo" type="text" maxlength="60">
-      <label class="t" for="mensaje">Mensaje</label>
+    </div>
+    <div class="campo alto">
+      <label for="mensaje">Mensaje</label>
+      <img class="ic" src="ic_mail.svg" alt="">
       <textarea id="mensaje" maxlength="300"></textarea>
-      <label class="t" for="hora">Hora</label>
+    </div>
+    <div class="campo">
+      <label for="hora">Hora</label>
+      <img class="ic" src="ic_lock.svg" alt="">
       <input id="hora" type="time">
-      <div class="fila" style="margin-top:8px">
-        <span>Repetir todos los días</span>
+    </div>
+    <div class="tarjeta">
+      <div class="fila">
+        <span><b>Repetir todos los días</b></span>
         <label class="sw"><input id="diario" type="checkbox"><span></span></label>
       </div>
       <div class="fila">
-        <span><b>Activada</b><br><small id="proxima" style="color:#5a6676"></small></span>
+        <span><b>Activada</b><small id="proxima"></small></span>
         <label class="sw"><input id="activo" type="checkbox"><span></span></label>
       </div>
-      <button class="prim" id="guardar">Guardar</button>
-      <button class="sec" id="probar">Probar en 10 segundos</button>
-      <p class="aviso" id="avisoProg"></p>
-    </section>
+    </div>
+    <button class="btn fuerte" id="guardar">Guardar</button>
+    <button class="btn borde" id="probar">Probar en 10 segundos</button>
+    <p class="aviso" id="avisoProg"></p>
   </div>
 
-  <!-- PERMISOS -->
-  <div class="tab" id="tab-permisos">
-    <section class="card">
-      <h2>Permisos necesarios</h2>
-      <div id="permisos"></div>
-      <p class="nota">En Xiaomi, Huawei, Oppo, Vivo o Samsung revisa también en
-        <a href="#" id="ajustes">ajustes de la app</a>: batería “Sin restricciones” e “Inicio automático” activado.</p>
-    </section>
+  <!-- AJUSTES -->
+  <div class="tab" id="tab-ajustes">
+    <div class="tarjeta" id="permisos"></div>
+    <p class="nota">En Xiaomi, Huawei, Oppo, Vivo o Samsung revisa también en
+      <a href="#" id="ajustes" style="color:var(--acento)">ajustes de la app</a> que la batería esté “Sin restricciones” y el “Inicio automático” activado.</p>
   </div>
 </main>
+
+<nav>
+  <button data-tab="enviar" class="on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4 18-7z"/></svg>Enviar</button>
+  <button data-tab="recibir">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>Recibir</button>
+  <button data-tab="programar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 3 2 6m17-3 3 3"/></svg>Programar</button>
+  <button data-tab="ajustes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/></svg>Permisos<i class="punto" id="punto" style="display:none"></i></button>
+</nav>
+
+<!-- Hoja: agregar / editar contacto -->
+<div class="velo" id="velo"></div>
+<div class="hoja" id="hoja">
+  <div class="asa"></div>
+  <h3 id="hojaTitulo">Nuevo contacto</h3>
+  <p>Ponle un nombre o apodo al código para no tener que recordarlo.</p>
+  <div class="campo">
+    <label for="cNombre">Nombre o apodo</label>
+    <input id="cNombre" type="text" maxlength="24" placeholder="Ej.: Mamá, Juan, Amor">
+  </div>
+  <div class="campo">
+    <label for="cCodigo">Código</label>
+    <img class="ic" src="ic_lock.svg" alt="">
+    <input id="cCodigo" type="text" placeholder="abcd-efgh-jkmn" autocapitalize="none" autocomplete="off">
+    <button class="chip mini" id="pegar">Pegar</button>
+  </div>
+  <p class="aviso" id="avisoHoja" style="color:#b5452f"></p>
+  <button class="btn fuerte" id="cGuardar" style="margin-top:6px">Guardar contacto</button>
+  <button class="btn rojo" id="cBorrar" style="display:none">Borrar contacto</button>
+</div>
 
 <script>
   const $ = id => document.getElementById(id);
   const A = window.Android || null;
+  const COLORES = ['#c3824e', '#e0a46f', '#92613a', '#d98b6a', '#b9925f', '#7f9a6d', '#c96f5b'];
+  const RAPIDOS = ['¡Llámame!', 'Ven ya', 'Contesta el celular', 'Te extraño', 'Ya llegué', 'Es urgente'];
+  const CABECERA = {
+    enviar:    ['Enviar alerta', 'Elige a quién y escribe tu mensaje'],
+    recibir:   ['Recibir', 'Comparte tu código con quien quieras'],
+    programar: ['Programar', 'Una alerta en este celular a la hora que elijas'],
+    ajustes:   ['Permisos', 'Para que la alerta siempre llegue'],
+  };
   const PERMISOS = [
     ['permNotif',    'Notificaciones', 'Para mostrar la alerta', 'pedirNotificaciones'],
     ['permPantalla', 'Pantalla completa', 'Para mostrarse sobre el bloqueo', 'pedirPantallaCompleta'],
     ['permBateria',  'Sin límite de batería', 'Para recibir alertas a tiempo', 'pedirBateria'],
     ['permExacta',   'Alarmas exactas', 'Para la alerta programada', 'pedirAlarmaExacta'],
   ];
-  let cargado = false;
+  let cargado = false, contactos = [], destino = '', editando = null;
+
+  // Extrae un código válido aunque venga dentro de un mensaje ("Mi código de Alerta Bloqueo es: abcd-efgh-jkmn")
+  function sacarCodigo(t) {
+    const m = String(t).toLowerCase().match(/([a-z2-9]{4})[-\s]?([a-z2-9]{4})[-\s]?([a-z2-9]{4})/);
+    return m ? m[1] + m[2] + m[3] : String(t).toLowerCase().replace(/[^a-z0-9]/g, '');
+  }
+  const bonito = c => (c.match(/.{1,4}/g) || []).join('-');
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const color = c => COLORES[[...c].reduce((a, ch) => a + ch.charCodeAt(0), 0) % COLORES.length];
 
   // Pestañas
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+    const t = b.dataset.tab;
     document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
-    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab));
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.id === 'tab-' + t));
+    $('cabTitulo').textContent = CABECERA[t][0];
+    $('cabTexto').textContent = CABECERA[t][1];
+    window.scrollTo(0, 0);
   });
+
+  function pintarContactos() {
+    const caja = $('listaContactos');
+    if (!contactos.length) {
+      caja.innerHTML = `<div class="vacio"><img src="muneco_sentado.png" alt=""><span>
+        <b>Aún no tienes contactos</b><small>Pide a la otra persona su código y guárdalo con su nombre.</small>
+        <button class="btn" style="margin-top:10px;padding:10px;font-size:16px" onclick="abrirHoja()">+ Agregar contacto</button></span></div>`;
+      $('elegido').innerHTML = '';
+      return;
+    }
+    caja.innerHTML = '<div class="contactos">' + contactos.map(c =>
+      `<button class="contacto ${c.codigo === destino ? 'on' : ''}" onclick="elegir('${c.codigo}')">
+        <i class="avatar" style="background:${color(c.codigo)}">${esc(c.nombre.trim()[0] || '?').toUpperCase()}</i>
+        <span>${esc(c.nombre)}</span></button>`).join('') +
+      `<button class="contacto nuevo" onclick="abrirHoja()"><i class="avatar">+</i><span>Nuevo</span></button></div>`;
+    const sel = contactos.find(c => c.codigo === destino);
+    $('elegido').innerHTML = sel
+      ? `Enviando a <b>${esc(sel.nombre)}</b><a href="#" onclick="abrirHoja('${sel.codigo}');return false">Editar</a>`
+      : 'Toca un contacto para elegirlo';
+  }
+  window.elegir = c => { destino = c; pintarContactos(); };
+
+  // Hoja de contacto
+  window.abrirHoja = (codigo) => {
+    editando = codigo || null;
+    const c = contactos.find(x => x.codigo === codigo);
+    $('hojaTitulo').textContent = c ? 'Editar contacto' : 'Nuevo contacto';
+    $('cNombre').value = c ? c.nombre : '';
+    $('cCodigo').value = c ? bonito(c.codigo) : '';
+    $('cBorrar').style.display = c ? 'flex' : 'none';
+    $('cBorrar').dataset.seguro = ''; $('cBorrar').textContent = 'Borrar contacto';
+    $('avisoHoja').textContent = '';
+    $('velo').classList.add('on'); $('hoja').classList.add('on');
+    setTimeout(() => $(c ? 'cCodigo' : 'cNombre').focus(), 250);
+  };
+  function cerrarHoja() { $('velo').classList.remove('on'); $('hoja').classList.remove('on'); document.activeElement.blur(); }
+  $('velo').onclick = cerrarHoja;
+  $('pegar').onclick = () => { const t = A ? A.pegar() : ''; if (t) $('cCodigo').value = bonito(sacarCodigo(t)); };
+  $('cCodigo').addEventListener('blur', () => { if ($('cCodigo').value) $('cCodigo').value = bonito(sacarCodigo($('cCodigo').value)); });
+  $('cGuardar').onclick = () => {
+    const codigo = sacarCodigo($('cCodigo').value);
+    const nombre = $('cNombre').value.trim();
+    let err = '';
+    if (A) {
+      if (editando && editando !== codigo) A.borrarContacto(editando);
+      err = A.guardarContacto(nombre, codigo);
+    } else if (!nombre) err = 'Escribe un nombre o apodo.';
+    if (err) { $('avisoHoja').textContent = err; return; }
+    if (!A) contactos = contactos.filter(c => c.codigo !== codigo && c.codigo !== editando).concat({ nombre, codigo });
+    destino = codigo;
+    cerrarHoja(); refrescar();
+  };
+  $('cBorrar').onclick = () => {
+    // Doble toque para confirmar (los diálogos confirm() no funcionan en el WebView)
+    if (!editando) return;
+    if ($('cBorrar').dataset.seguro !== '1') {
+      $('cBorrar').dataset.seguro = '1'; $('cBorrar').textContent = 'Toca otra vez para borrar';
+      return;
+    }
+    A ? A.borrarContacto(editando) : (contactos = contactos.filter(c => c.codigo !== editando));
+    if (destino === editando) destino = '';
+    cerrarHoja(); refrescar();
+  };
+
+  // Mensajes rápidos
+  $('chips').innerHTML = RAPIDOS.map(t => `<button class="chip">${t}</button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => { $('eTitulo').value = b.textContent; });
 
   function refrescar() {
     let e;
     try { e = JSON.parse(A.estado()); }
-    catch (_) { e = { titulo:'¡Atención!', mensaje:'Vista previa', hora:'08:00', diario:true, activo:false,
-      codigo:'abcd-efgh-jkmn', recibir:true, destino:'', permNotif:true, permPantalla:false,
-      permExacta:true, permBateria:false, proxima:'' }; }
+    catch (_) { e = { titulo: '¡Atención!', mensaje: 'Vista previa', hora: '08:00', diario: true, activo: false,
+      codigo: 'abcd-efgh-jkmn', recibir: true, destino: destino, contactos: contactos, avisoOculto: false,
+      permNotif: true, permPantalla: false, permExacta: true, permBateria: false, proxima: '' }; }
+    contactos = e.contactos || [];
     if (!cargado) {
       $('titulo').value = e.titulo; $('mensaje').value = e.mensaje; $('hora').value = e.hora;
       $('diario').checked = e.diario; $('activo').checked = e.activo;
-      $('recibir').checked = e.recibir; $('destino').value = e.destino;
+      $('recibir').checked = e.recibir;
+      destino = e.destino || '';
       cargado = true;
     }
+    if (!contactos.some(c => c.codigo === destino)) destino = contactos.length === 1 ? contactos[0].codigo : '';
+    pintarContactos();
+
     $('miCodigo').textContent = e.codigo;
     $('proxima').textContent = e.activo ? 'Próxima: ' + e.proxima : 'Desactivada';
+    $('avisoTxt').textContent = e.avisoOculto
+      ? 'Oculto. Las alertas siguen llegando igual.'
+      : 'Android muestra un aviso mientras la app espera alertas. Puedes ocultarlo.';
+    $('avisoBtn').innerHTML = e.avisoOculto ? '<span class="ok">✓ Oculto</span>' : '<button class="mini" onclick="Android.ocultarAviso()">Ocultar</button>';
+
     $('permisos').innerHTML = PERMISOS.map(([k, nombre, para, fn]) =>
-      `<div class="perm"><span><b>${nombre}</b><small>${para}</small></span>${e[k]
+      `<div class="fila"><span><b>${nombre}</b><small>${para}</small></span>${e[k]
         ? '<span class="ok">✓ Listo</span>'
-        : `<button onclick="Android.${fn}()">Conceder</button>`}</div>`).join('');
-    const faltan = PERMISOS.filter(p => !e[p[0]]).length;
-    document.querySelector('[data-tab=permisos]').textContent = faltan ? `Permisos (${faltan})` : 'Permisos';
+        : `<button class="mini" onclick="Android.${fn}()">Conceder</button>`}</div>`).join('') +
+      `<div class="fila"><span><b>Ocultar aviso de la barra</b><small>Opcional: quita el aviso “Alerta Bloqueo activa”</small></span>${e.avisoOculto
+        ? '<span class="ok">✓ Oculto</span>' : '<button class="mini" onclick="Android.ocultarAviso()">Ocultar</button>'}</div>`;
+    $('punto').style.display = PERMISOS.some(p => !e[p[0]]) ? 'block' : 'none';
   }
   window.refrescar = refrescar;
 
@@ -184,14 +407,15 @@
   $('elegir').onclick = () => A && A.elegirImagen();
   $('quitar').onclick = () => { A && A.quitarImagen(); imagenElegida(false); };
   window.imagenElegida = ok => {
-    $('elegir').textContent = ok ? '📷 Imagen lista ✓' : '📷 Elegir imagen';
-    $('quitar').style.display = ok ? 'block' : 'none';
+    $('elegir').textContent = ok ? '📷 Imagen lista ✓' : '📷 Agregar imagen';
+    $('quitar').style.display = ok ? 'flex' : 'none';
   };
   $('enviar').onclick = () => {
-    if (!A) return;
+    if (!destino) { $('avisoEnviar').textContent = contactos.length ? 'Elige a quién enviarla.' : 'Primero agrega un contacto.'; return; }
+    if (!A) { $('avisoEnviar').textContent = 'Alerta enviada ✓ (vista previa)'; return; }
     $('enviar').disabled = true;
     $('avisoEnviar').textContent = 'Enviando…';
-    A.enviar($('destino').value, $('eTitulo').value.trim(), $('eMensaje').value.trim());
+    A.enviar(destino, $('eTitulo').value.trim(), $('eMensaje').value.trim());
   };
   window.enviado = msg => { $('enviar').disabled = false; $('avisoEnviar').textContent = msg; };
 
